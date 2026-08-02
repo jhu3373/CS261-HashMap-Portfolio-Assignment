@@ -149,9 +149,56 @@ class HashMap:
 
     def resize_table(self, new_capacity: int) -> None:
         """
-        TODO: Write this implementation
+        Resize the table based on given capacity.
+        Rehash all non-tombstone hash links and insert to
+        the new table.
         """
-        pass
+        # if new capacity is less than current number of
+        # elements in the hash map, does nothing
+        if new_capacity < self._size:
+            return
+
+        # ensure the new capacity is a prime number
+        if not self._is_prime(new_capacity):
+            new_capacity = self._next_prime(new_capacity)
+
+        # resize the table
+        new_bucket = DynamicArray()
+        for _ in range(new_capacity):
+            new_bucket.append(None)
+
+        # export the old data
+        old_bucket = self.get_keys_and_values()
+
+        # use the new hash table and set new capacity and size
+        self._buckets = new_bucket
+        self._capacity = new_capacity
+        self._size = 0
+
+        # rehash the hash table links according to the new capacity
+        for index in range(old_bucket.length()):
+            # get key and value from tuples of the array
+            key = old_bucket[index][0]
+            value = old_bucket[index][1]
+
+            # rehash based on new capacity
+            hash = self._hash_function(key)
+            index = hash % self._capacity
+
+            # initialize j for quadratic probing
+            j = 0
+            inserted = False
+            while not inserted:
+                i  = (index + j ** 2) % self._capacity
+
+                entry = self._buckets[i]
+                if entry is None:
+                    entry = HashEntry(key, value)
+                    inserted = True
+                    self._size += 1
+
+                # increase j by 1 and continue probing
+                j += 1
 
     def table_load(self) -> float:
         """
